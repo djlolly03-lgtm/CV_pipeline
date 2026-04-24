@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Pipeline — Karan · Southeast Asia</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --aqua: #bde9e4;
+      --dark: #1a3a5c;
+      --white: #ffffff;
+      --bg: #f8f9fa;
+      --bg2: #f1f3f5;
+      --border: #e2e6ea;
+      --border2: #ced4da;
+      --text: #1a1a2e;
+      --text2: #6c757d;
+      --text3: #adb5bd;
+      --th-bg: #e8f4fd; --th-c: #1565c0;
+      --vn-bg: #fff0e8; --vn-c: #bf360c;
+      --my-bg: #f0f8e8; --my-c: #2e7d32;
+      --pass-bg: #e8f5e9; --pass-c: #2e7d32; --pass-b: #c8e6c9;
+      --rej-bg: #ffebee;  --rej-c:  #c62828;  --rej-b:  #ffcdd2;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+    .brand-sub { font-size: 11px; opacity: .65; margin-top: 2px; }
+    .stats { display: flex; gap: 18px; }
+    .stat { text-align: center; }
+    .stat-n { font-size: 18px; font-weight: 600; }
+    .stat-l { font-size: 10px; opacity: .65; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ── FILTER BAR ── */
+    .filterbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+    .ftab {
+      padding: 4px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all .15s;
+      background: #fff;
+    }
+    .ftab:hover { border-color: var(--dark); color: var(--dark); }
+    .ftab.on { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .fdot { width: 7px; height: 7px; border-radius: 50%; }
+    .vsep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    .mkt {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      white-space: nowrap;
+      transition: all .15s;
+      background: #fff;
+    }
+    .mkt:hover { border-color: var(--dark); }
+
+    /* ── BODY ── */
+    .body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 270px;
+      min-width: 240px;
+      border-right: 1px solid var(--border);
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .search-wrap { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .sinput {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .sinput:focus { border-color: var(--dark); }
+    .clist { overflow-y: auto; flex: 1; }
+    .ci {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .1s;
+      background: var(--bg2);
+    }
+    .ci:hover, .ci.on { background: #fff; }
+    .ci-top { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+    .av {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: var(--dark); flex-shrink: 0;
+    }
+    .ci-name { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .ci-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+    .ci-bot { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; }
+    .pips { display: flex; gap: 3px; }
+    .pip { width: 22px; height: 4px; border-radius: 2px; }
+    .p-done { background: var(--dark); }
+    .p-now  { background: var(--aqua); outline: 1.5px solid var(--dark); }
+    .p-wait { background: var(--border2); }
+    .sbadge { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 600; }
+    .mtag   { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+
+    /* ── DETAIL PANEL ── */
+    .detail {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px;
+      background: #fff;
+    }
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%; gap: 10px; color: var(--text3);
+    }
+    .empty-state .icon { font-size: 40px; opacity: .3; }
+    .empty-state h3 { font-size: 15px; color: var(--text2); font-weight: 500; }
+    .empty-state p  { font-size: 13px; }
+
+    /* ── CANDIDATE HEADER ── */
+    .ch { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .big-av {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: var(--dark); flex-shrink: 0;
+    }
+    .ch-name { font-size: 19px; font-weight: 700; color: var(--text); }
+    .ch-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+    .tag {
+      font-size: 11px; padding: 2px 9px; border-radius: 8px;
+      border: 1px solid var(--border2); color: var(--text2);
+    }
+    .score-ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; flex-shrink: 0;
+    }
+    .ai-b {
+      font-size: 10px; padding: 2px 8px;
+      background: #f0f9ff; color: #0369a1;
+      border-radius: 8px; border: 1px solid #bae6fd;
+    }
+
+    /* ── JOURNEY BAR ── */
+    .journey {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      background: var(--bg2);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+    .jl  { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+    .jr  { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .jic { font-size: 22px; margin-bottom: 4px; }
+    .js  { font-size: 12px; font-weight: 600; }
+    .jfb { font-size: 10px; color: var(--text2); margin-top: 3px; font-style: italic; }
+    .jarr { font-size: 18px; color: var(--border2); }
+
+    /* ── TABS ── */
+    .dtabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .dt {
+      padding: 8px 14px; font-size: 12px; cursor: pointer;
+      border-bottom: 2px solid transparent; color: var(--text2);
+      transition: all .12s; font-weight: 500;
+    }
+    .dt:hover { color: var(--text); }
+    .dt.on { border-bottom-color: var(--dark); color: var(--dark); }
+    .tc { display: none; }
+    .tc.on { display: block; }
+
+    /* ── CARDS & CONTENT ── */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mc {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px;
+    }
+    .mcl { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+    .mcv { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+    .section { margin-bottom: 18px; }
+    .stitle {
+      font-size: 10px; font-weight: 700; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 9px; padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bullet { font-size: 13px; color: var(--text); padding-left: 15px; position: relative; line-height: 1.6; margin-bottom: 5px; }
+    .bullet::before { content: ''; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--aqua); }
+    .flag { font-size: 13px; color: #b91c1c; padding-left: 17px; position: relative; line-height: 1.6; margin-bottom: 5px; }
+    .flag::before { content: '⚠'; position: absolute; left: 0; top: 0; font-size: 11px; }
+    .chk  { font-size: 13px; color: #15803d; padding-left: 17px; position: relative; line-height: 1.6; margin-bottom: 5px; }
+    .chk::before  { content: '✓'; position: absolute; left: 0; top: 0; font-size: 11px; }
+
+    .fbc {
+      border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+    }
+    .fbw { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .fbr { font-size: 11px; color: var(--text2); font-weight: 400; }
+    .fbt { font-size: 13px; color: var(--text); line-height: 1.55; }
+    .fbe { font-size: 12px; color: var(--text3); font-style: italic; }
+
+    .notes-ta {
+      width: 100%; padding: 9px 11px; font-size: 13px;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      background: #fff; color: var(--text);
+      font-family: inherit; resize: vertical; min-height: 72px;
+      outline: none; margin-top: 8px; transition: border .12s;
+    }
+    .notes-ta:focus { border-color: var(--dark); }
+
+    .btn {
+      padding: 8px 18px; border-radius: var(--radius); font-size: 13px;
+      font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border2);
+      background: #fff; color: var(--text);
+      transition: all .12s; font-family: inherit;
+    }
+    .btn:hover { background: var(--bg2); }
+    .btn.pass { background: var(--pass-bg); color: var(--pass-c); border-color: var(--pass-b); }
+    .btn.rej  { background: var(--rej-bg);  color: var(--rej-c);  border-color: var(--rej-b);  }
+    .btn.prim { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .btn.prim:hover { background: #15304d; }
+    .btn.full { width: 100%; margin-top: 10px; }
+    .brow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* ── LOAD PANEL ── */
+    .load-panel {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%; gap: 14px; color: var(--text2);
+    }
+    .load-panel h3 { font-size: 16px; font-weight: 600; color: var(--text); }
+    .load-panel p  { font-size: 13px; max-width: 320px; text-align: center; line-height: 1.5; }
+    .folder-row { display: flex; gap: 8px; width: 100%; max-width: 380px; }
+    .folder-row input { flex: 1; }
+    .spinner {
+      width: 26px; height: 26px;
+      border: 2px solid var(--border);
+      border-top-color: var(--dark);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pbar-wrap { width: 240px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .pbar-fill { height: 100%; background: var(--dark); border-radius: 3px; transition: width .3s; }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="brand">Karan CV Pipeline — Southeast Asia</div>
+    <div class="brand-sub">Karan &rarr; Dan &rarr; Giri</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="sT">0</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-n" id="sK">0</div><div class="stat-l">Karan</div></div>
+    <div class="stat"><div class="stat-n" id="sD">0</div><div class="stat-l">Dan</div></div>
+    <div class="stat"><div class="stat-n" id="sG">0</div><div class="stat-l">Giri</div></div>
+    <div class="stat"><div class="stat-n" id="sSel" style="color:#bde9e4">0</div><div class="stat-l">Selected</div></div>
+    <div class="stat"><div class="stat-n" id="sRej" style="color:#ef4444">0</div><div class="stat-l">Rejected</div></div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filterbar">
+  <div class="ftab on" onclick="sf('all',this)"><div class="fdot" style="background:#888"></div>All</div>
+  <div class="ftab" onclick="sf('karan',this)"><div class="fdot" style="background:#1a3a5c"></div>Karan</div>
+  <div class="ftab" onclick="sf('dan',this)"><div class="fdot" style="background:#bde9e4;border:1px solid #999"></div>Dan</div>
+  <div class="ftab" onclick="sf('giri',this)"><div class="fdot" style="background:#f59e0b"></div>Giri</div>
+  <div class="ftab" onclick="sf('selected',this)"><div class="fdot" style="background:#22c55e"></div>Selected</div>
+  <div class="ftab" onclick="sf('rejected',this)"><div class="fdot" style="background:#ef4444"></div>Rejected</div>
+  <div class="vsep"></div>
+  <div class="mkt" id="mth" onclick="sm('Thailand',this)">🇹🇭 Thailand</div>
+  <div class="mkt" id="mvn" onclick="sm('Vietnam',this)">🇻🇳 Vietnam</div>
+  <div class="mkt" id="mmy" onclick="sm('Malaysia',this)">🇲🇾 Malaysia</div>
+  <div class="vsep"></div>
+  <input class="sinput" style="width:180px;padding:4px 10px;font-size:12px" placeholder="🔍 Search..." oninput="ds(this.value)" />
+</div>
+
+<!-- BODY -->
+<div class="body">
+  <div class="sidebar">
+    <div class="clist" id="CL"></div>
+  </div>
+  <div class="detail" id="DT">
+    <div class="load-panel" id="loadPanel">
+      <div style="font-size:42px">📂</div>
+      <h3>Load CVs from Google Drive</h3>
+      <p>Paste your Drive folder ID below and click Load. The AI will read each CV and build a full candidate profile.</p>
+      <div class="folder-row">
+        <input class="sinput" id="fid" value="1TmNbKjaAlbI4tT-oJv-AwhI0EmC35q-9" placeholder="Drive Folder ID" />
+        <button class="btn prim" onclick="startLoad()">Load CVs</button>
+      </div>
+      <p style="font-size:11px;color:#aaa">Or <span style="cursor:pointer;text-decoration:underline" onclick="loadSample()">load 3 sample CVs</span> to preview the layout</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const PAL = ['#d4e8c2','#c2d4e8','#e8c2d4','#e8d4c2','#c2e8d4','#d4c2e8','#e8e8c2','#c2e8e8','#d4d4e8','#e8c2c2','#e8d8c2','#c8d4e8'];
+const MB  = {Thailand:'#e8f4fd',Vietnam:'#fff0e8',Malaysia:'#f0f8e8'};
+const MC  = {Thailand:'#1565c0',Vietnam:'#bf360c',Malaysia:'#2e7d32'};
+const MF  = {Thailand:'🇹🇭',Vietnam:'🇻🇳',Malaysia:'🇲🇾'};
+
+let D = [], aId = null, sF = 'all', mF = null, sQ = '';
+
+function sc(s) { return s>=80?{bg:'#e8f5e9',c:'#2e7d32'}:s>=65?{bg:'#fff8e1',c:'#f57f17'}:{bg:'#ffebee',c:'#c62828'}; }
+function snum(c) { return c.stage==='selected'?3:c.stage==='rejected'?-1:c.stage==='giri'?2:c.stage==='dan'?1:0; }
+function ini(n) { return (n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+function rl() {
+  const el = document.getElementById('CL');
+  const f = D.filter(c => {
+    if (sF !== 'all' && c.stage !== sF) return false;
+    if (mF && c.market !== mF) return false;
+    if (sQ && !(c.name||'').toLowerCase().includes(sQ.toLowerCase())) return false;
+    return true;
+  });
+  if (!f.length) { el.innerHTML = '<div style="padding:20px;text-align:center;color:#adb5bd;font-size:12px">No candidates</div>'; us(); return; }
+  el.innerHTML = f.map(c => {
+    const idx = D.indexOf(c), sco = sc(c.score||50), si = snum(c);
+    const pips = [0,1,2].map(n => {
+      let cl = 'p-wait';
+      if (c.stage==='selected') cl='p-done';
+      else if (c.stage!=='rejected' && n<si) cl='p-done';
+      else if (c.stage!=='rejected' && n===si) cl='p-now';
+      return `<div class="pip ${cl}"></div>`;
+    }).join('');
+    return `<div class="ci ${c.id===aId?'on':''}" onclick="sel('${c.id}')">
+      <div class="ci-top">
+        <div class="av" style="background:${PAL[idx%PAL.length]}">${ini(c.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="ci-name">${c.name||'Unknown'}</div>
+          <div class="ci-sub">${c.role||'—'}</div>
+        </div>
+        <div class="sbadge" style="background:${sco.bg};color:${sco.c}">${c.score||'?'}</div>
+      </div>
+      <div class="ci-bot">
+        <div class="pips">${pips}</div>
+        ${c.market ? `<span class="mtag" style="background:${MB[c.market]||'#f5f5f5'};color:${MC[c.market]||'#333'}">${MF[c.market]||''} ${c.market}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  us();
+}
+
+function us() {
+  document.getElementById('sT').textContent = D.length;
+  [['sK','karan'],['sD','dan'],['sG','giri'],['sSel','selected'],['sRej','rejected']].forEach(([id,s]) => {
+    document.getElementById(id).textContent = D.filter(c=>c.stage===s).length;
+  });
+}
+
+function sf(s, el) { sF=s; document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on')); el.classList.add('on'); rl(); }
+
+function sm(m, el) {
+  const keys = {Thailand:'mth',Vietnam:'mvn',Malaysia:'mmy'};
+  if (mF === m) {
+    mF = null;
+    Object.values(keys).forEach(id => { const b=document.getElementById(id); b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.fontWeight=''; });
+  } else {
+    mF = m;
+    Object.values(keys).forEach(id => { const b=document.getElementById(id); b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.fontWeight=''; });
+    el.style.background = MB[m]; el.style.color = MC[m]; el.style.borderColor = MC[m]; el.style.fontWeight = '600';
+  }
+  rl();
+}
+
+function ds(v) { sQ=v; rl(); }
+function saveNote(id, v) { const c=D.find(x=>x.id===id); if(c) c.notes=v; }
+
+function sel(id) { aId=id; rd(D.find(c=>c.id===id)); rl(); }
+
+let activeTab = 'overview';
+function sw(t) {
+  activeTab = t;
+  document.querySelectorAll('.dt').forEach(e => e.classList.toggle('on', e.dataset.tab===t));
+  document.querySelectorAll('.tc').forEach(e => e.classList.toggle('on', e.dataset.tab===t));
+}
+
+function jst(c, n) {
+  const s = snum(c);
+  if (c.stage==='rejected') return {color:'#9ca3af', label:'—'};
+  if (c.stage==='selected') return {color:'#22c55e', label:'✓ Selected'};
+  if (n < s) return {color:'#22c55e', label:'✓ Done'};
+  if (n === s) return {color:'#f59e0b', label:'⬤ Active'};
+  return {color:'#9ca3af', label:'Waiting'};
+}
+
+function mv(id, action) {
+  const c = D.find(x=>x.id===id); if (!c) return;
+  const ord = ['karan','dan','giri'];
+  if (action==='reject') c.stage='rejected';
+  else if (action==='select') c.stage='selected';
+  else { const i=ord.indexOf(c.stage); c.stage = i<2?ord[i+1]:'selected'; }
+  rl(); rd(c);
+}
+
+function rd(c) {
+  if (!c) return;
+  document.getElementById('loadPanel') && (document.getElementById('loadPanel').style.display='none');
+  const idx = D.indexOf(c), sco = sc(c.score||50);
+  const j0=jst(c,0), j1=jst(c,1), j2=jst(c,2);
+  document.getElementById('DT').innerHTML = `
+    <div class="ch">
+      <div class="big-av" style="background:${PAL[idx%PAL.length]}">${ini(c.name)}</div>
+      <div style="flex:1">
+        <div class="ch-name">${c.name||'Unknown'} <span class="ai-b">AI Analyzed</span></div>
+        <div class="ch-meta">${[c.role, c.source].filter(Boolean).join(' · ')}</div>
+        <div class="tags">
+          ${(c.tags||[]).map(t=>`<div class="tag">${t}</div>`).join('')}
+          ${c.market?`<div class="tag" style="background:${MB[c.market]};color:${MC[c.market]};border:none">${MF[c.market]} ${c.market}</div>`:''}
+          <div class="tag" style="background:${sco.bg};color:${sco.c};border-color:${sco.bg}">Score ${c.score||'?'}/100</div>
+        </div>
+      </div>
+      <div class="score-ring" style="background:${sco.bg};color:${sco.c};border:2.5px solid ${sco.c}">${c.score||'?'}</div>
+    </div>
+
+    <div class="journey">
+      <div>
+        <div class="jl">1st Round</div>
+        <div class="jr">Karan</div>
+        <div class="jic">👤</div>
+        <div class="js" style="color:${j0.color}">${j0.label}</div>
+        ${c.karan_feedback?`<div class="jfb">"${c.karan_feedback}"</div>`:''}
+      </div>
+      <div class="jarr">→</div>
+      <div>
+        <div class="jl">2nd Round</div>
+        <div class="jr">Dan</div>
+        <div class="jic">👥</div>
+        <div class="js" style="color:${j1.color}">${j1.label}</div>
+        ${c.dan_feedback?`<div class="jfb">"${c.dan_feedback}"</div>`:''}
+      </div>
+      <div class="jarr">→</div>
+      <div>
+        <div class="jl">Final Round</div>
+        <div class="jr">Giri</div>
+        <div class="jic">🏢</div>
+        <div class="js" style="color:${j2.color}">${j2.label}</div>
+        ${c.gd_round?`<div class="jfb">${c.gd_round}</div>`:''}
+      </div>
+    </div>
+
+    <div class="dtabs">
+      <div class="dt on" data-tab="overview" onclick="sw('overview')">Overview</div>
+      <div class="dt" data-tab="feedback" onclick="sw('feedback')">Feedback</div>
+      <div class="dt" data-tab="online" onclick="sw('online')">Online</div>
+      <div class="dt" data-tab="verify" onclick="sw('verify')">Verify</div>
+      <div class="dt" data-tab="notes" onclick="sw('notes')">Notes & Move</div>
+    </div>
+
+    <div class="tc on" data-tab="overview">
+      <div class="g2">
+        <div class="mc"><div class="mcl">Experience</div><div class="mcv">${c.exp||'—'}</div></div>
+        <div class="mc"><div class="mcl">Education</div><div class="mcv">${c.edu||'—'}</div></div>
+        <div class="mc"><div class="mcl">Location</div><div class="mcv">${c.location||c.market||'—'}</div></div>
+        <div class="mc"><div class="mcl">Notice Period</div><div class="mcv">${c.notice||'—'}</div></div>
+      </div>
+      <div class="section"><div class="stitle">Key Highlights</div>${(c.highlights||['No data']).map(h=>`<div class="bullet">${h}</div>`).join('')}</div>
+      <div class="section"><div class="stitle">Areas of Concern</div>${(c.concerns||['None noted']).map(h=>`<div class="flag">${h}</div>`).join('')}</div>
+    </div>
+
+    <div class="tc" data-tab="feedback">
+      <div class="fbc">
+        <div class="fbw">👤 Karan <span class="fbr">— 1st Round</span>${c.karan_feedback?`<span class="sbadge" style="background:#fff0e8;color:#c2410c">${c.karan_feedback}</span>`:''}</div>
+        ${c.karan_feedback?`<div class="fbt">${c.karan_feedback}</div>`:`<div class="fbe">No feedback recorded yet</div>`}
+      </div>
+      <div class="fbc">
+        <div class="fbw">👥 Dan <span class="fbr">— 2nd Round</span></div>
+        ${c.dan_feedback?`<div class="fbt">${c.dan_feedback}</div>`:`<div class="fbe">Pending — candidate not at this stage yet</div>`}
+      </div>
+      <div class="fbc">
+        <div class="fbw">🏢 Giri <span class="fbr">— Final Round</span>${c.gd_round?`<span class="sbadge" style="background:#f0f9ff;color:#0369a1">${c.gd_round}</span>`:''}</div>
+        ${c.gd_feedback?`<div class="fbt">${c.gd_feedback}</div>`:`<div class="fbe">Pending — candidate not at this stage yet</div>`}
+      </div>
+    </div>
+
+    <div class="tc" data-tab="online">
+      <div class="section"><div class="stitle">Online Presence</div>${(c.social_notes||['No data']).map(h=>`<div class="bullet">${h}</div>`).join('')}</div>
+      <div class="section"><div class="stitle">Notable Achievements</div>${(c.achievements||['None found publicly']).map(h=>`<div class="bullet">${h}</div>`).join('')}</div>
+    </div>
+
+    <div class="tc" data-tab="verify">
+      <div class="section"><div class="stitle">Background Check</div>${(c.verification||[{ok:true,text:'Pending'}]).map(v=>`<div class="${v.ok?'chk':'flag'}">${v.text}</div>`).join('')}</div>
+    </div>
+
+    <div class="tc" data-tab="notes">
+      <div class="section">
+        <div class="stitle">Notes</div>
+        <textarea class="notes-ta" onchange="saveNote('${c.id}',this.value)" placeholder="Add your notes here...">${c.notes||''}</textarea>
+      </div>
+      <div class="section">
+        <div class="stitle">Move in Pipeline</div>
+        <div class="brow">
+          <button class="btn pass" onclick="mv('${c.id}','next')">✓ Pass to Next Stage</button>
+          <button class="btn rej"  onclick="mv('${c.id}','reject')">✗ Reject</button>
+          ${c.stage==='giri'?`<button class="btn prim" onclick="mv('${c.id}','select')">🎉 Select</button>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── DRIVE LOADER ── */
+async function startLoad() {
+  const fid = document.getElementById('fid').value.trim();
+  if (!fid) { alert('Please enter a folder ID'); return; }
+  document.getElementById('DT').innerHTML = `
+    <div class="load-panel">
+      <div class="spinner"></div>
+      <h3>Connecting to Google Drive...</h3>
+      <div class="pbar-wrap"><div class="pbar-fill" id="pb" style="width:5%"></div></div>
+      <p id="pst">Initializing...</p>
+    </div>`;
+  document.getElementById('CL').innerHTML = '';
+  D = [];
+
+  try {
+    setP(10, 'Listing files in folder...');
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: 'Use Google Drive MCP to list files in the folder. Return ONLY a JSON array [{id,name}]. No markdown, no extra text.',
+        messages: [{ role: 'user', content: `List all files in Drive folder: ${fid}` }],
+        mcp_servers: [{ type: 'url', url: 'https://drivemcp.googleapis.com/mcp/v1', name: 'gdrive' }]
+      })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message);
+    const txt = (d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('') +
+                (d.content||[]).filter(b=>b.type==='mcp_tool_result').map(b=>b.content?.[0]?.text||'').join('');
+    let files = [];
+    try { files = JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch(e) {
+      const m = [...txt.matchAll(/"id"\s*:\s*"([^"]+)"\s*,\s*"name"\s*:\s*"([^"]+)"/g)];
+      files = m.map(x => ({ id: x[1], name: x[2] }));
+    }
+    if (!files.length) { showErr('Could not list Drive files. Please reconnect Google Drive in Settings → Connected Apps and try again.'); return; }
+
+    setP(15, `Found ${files.length} files — analyzing...`);
+    const cvs = files.filter(f => /\.(pdf|doc|docx)$/i.test(f.name) || !f.name.includes('.')).slice(0, 30);
+
+    for (let i = 0; i < cvs.length; i++) {
+      const f = cvs[i];
+      setP(15 + Math.round((i / cvs.length) * 80), `Analyzing ${i+1}/${cvs.length}: ${f.name}`);
+      try {
+        const cr = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+            system: `You are a senior HR recruiter (20 yrs exp) for a Southeast Asia operations role. Read the CV via Google Drive MCP and return ONLY valid JSON (no markdown):
+{"name":"Full Name","source":"Recruiter or source","market":"Thailand or Vietnam or Malaysia","role":"Current Job Title","exp":"X years","edu":"Degree, University","location":"City, Country","notice":"X weeks or Not stated","score":75,"stage":"karan","tags":["tag1","tag2","tag3"],"highlights":["specific point 1","specific point 2","specific point 3"],"concerns":["concern 1","concern 2"],"social_notes":["LinkedIn observation","Online presence note"],"achievements":["achievement 1"],"verification":[{"ok":true,"text":"claim verified"},{"ok":false,"text":"discrepancy if any"}],"karan_feedback":"","dan_feedback":"","gd_round":"","gd_feedback":"","verdict":"","notes":""}
+Score 0-100. Infer market from name/location. All new CVs: stage = karan. Be specific, reference actual CV content.`,
+            messages: [{ role: 'user', content: `Read and analyze CV. File ID: ${f.id}, name: ${f.name}. Return JSON.` }],
+            mcp_servers: [{ type: 'url', url: 'https://drivemcp.googleapis.com/mcp/v1', name: 'gdrive' }]
+          })
+        });
+        const cd = await cr.json();
+        const ct = (cd.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+        const profile = JSON.parse(ct.replace(/```json|```/g,'').trim());
+        profile.id = 'cv_' + f.id;
+        profile.notes = profile.notes || '';
+        D.push(profile);
+        rl();
+      } catch(e) {
+        D.push({ id:'cv_'+f.id, name:f.name.replace(/\.(pdf|doc|docx)$/i,''), role:'Parse error', score:0, stage:'karan', market:'', tags:['⚠ Error'], highlights:['Could not read CV'], concerns:['May be image-based PDF'], social_notes:[], achievements:[], verification:[{ok:false,text:'Could not be read'}], notes:'' });
+        rl();
+      }
+    }
+    setP(100, 'Done!');
+    setTimeout(() => {
+      document.getElementById('DT').innerHTML = `<div class="empty-state"><div class="icon">👈</div><h3>All CVs loaded</h3><p>Select a candidate from the list</p></div>`;
+    }, 600);
+  } catch(err) {
+    showErr(`Drive error: ${err.message}<br><br>Reconnect Google Drive in Settings → Connected Apps, then reload.`);
+  }
+}
+
+function setP(p, m) {
+  const pb=document.getElementById('pb'), ps=document.getElementById('pst');
+  if (pb) pb.style.width = p+'%';
+  if (ps) ps.textContent = m;
+}
+function showErr(msg) {
+  document.getElementById('DT').innerHTML = `<div class="load-panel"><div style="font-size:36px">⚠️</div><h3>Connection Error</h3><p>${msg}</p><button class="btn prim" onclick="location.reload()">Reload Page</button></div>`;
+}
+
+/* ── SAMPLE DATA ── */
+function loadSample() {
+  D = [
+    {id:'s1',name:'Nida Barros',market:'Thailand',source:'AlexanderGrant',role:'Operations Team Leader',exp:'~5 years',edu:'MBA, Assumption University · BBA, Bangkok University International',location:'Bangkok, Thailand',notice:'Not stated',score:62,stage:'karan',tags:['BPO Ops','Team Lead','Content Moderation','TDCX'],highlights:['Op Team Leader at TDCX (Nov 2025) — Trust & Safety / Content Moderation','TL at Concentrix (Transport) and Transcosmos (E-commerce) — consistent BPO track','MBA Assumption University GPA 3.38, TOEIC 810, basic Cantonese'],concerns:['No direct sales experience — ops/content moderation only','All roles are team leader level, no Ops Manager title yet'],social_notes:['LinkedIn likely active given corporate BPO career','No red flags found publicly'],achievements:['Led Social Media team as sole TL during project launch at Transcosmos','Won BU Apprentice 2014 Marketing Competition Complementary Award'],verification:[{ok:true,text:'MBA Assumption University 2017–18 verifiable'},{ok:false,text:'TOEIC 810 from 2019 — over 6 years old, consider fresh score'}],karan_feedback:'No Sales',dan_feedback:'',gd_round:'No',gd_feedback:'',verdict:'',notes:''},
+    {id:'s2',name:'Ploypailin Pobpipak',market:'Thailand',source:'AlexanderGrant',role:'Operations Manager',exp:'~10 years',edu:'Not stated in CV',location:'Bangkok, Thailand',notice:'Not stated',score:75,stage:'karan',tags:['Ops Manager','BPO','150+ headcount','Concentrix','Transcosmos'],highlights:['Ops Manager at Concentrix (Mar 2025) — client POC, SLA, P&L responsibility','Led 7 projects with 150+ staff at Transcosmos — strong scale experience','QA and Training Specialist background adds people development depth'],concerns:['Education completely absent from CV — cannot verify academics','No explicit sales numbers despite senior ops roles'],social_notes:['LinkedIn likely active given seniority','No controversies found'],achievements:['Launched e-commerce account at Transcosmos — highest client satisfaction since inception','Led ops transformation across 7 projects with 150+ headcount'],verification:[{ok:false,text:'Education completely missing — cannot verify academic background'},{ok:true,text:'Concentrix, Transcosmos, Workmate — all verifiable Thai companies'}],karan_feedback:'No Sales',dan_feedback:'',gd_round:'No',gd_feedback:'',verdict:'',notes:''},
+    {id:'s3',name:'Niwat Churat',market:'Thailand',source:'Reference / Direct',role:'Country Manager / Regional Sales Manager',exp:'14+ years (Forex/CFD)',edu:'B.Eng Chemical Engineering, Ubon Ratchathani University (2003–07)',location:'Nonthaburi, Bangkok',notice:'Available now',score:71,stage:'karan',tags:['Forex','CFD','Country Manager','SEA Sales','IB Network'],highlights:['SEA Regional Sales Manager at WongaaFX (2025–Feb 2026) — TH/VN/ID/China','Country Manager at EQUITI (Nov 2023–Feb 2025) — FX industry heavyweight','Generated up to 1,000 new FX clients/month in Indonesia'],concerns:['Very fragmented career — many short stints across brokers','Owned a brokerage (UFS Markets) — raises regulatory questions','Overlapping tenures in CV need clarification'],social_notes:['Claims strong LinkedIn presence in Thai Forex ecosystem','FX community in Thailand is niche — reputation is checkable'],achievements:['Generated 1,000+ new FX clients/month in Indonesia','Built and ran own FX brokerage as shareholder'],verification:[{ok:true,text:'B.Eng Ubon Ratchathani University 2003–07 verifiable'},{ok:false,text:'Multiple overlapping date ranges in CV — needs clarification'},{ok:false,text:'UFS Markets brokerage — regulatory status unclear'}],karan_feedback:'',dan_feedback:'',gd_round:'',gd_feedback:'',verdict:'',notes:''}
+  ];
+  rl();
+  document.getElementById('DT').innerHTML = `<div class="empty-state"><div class="icon">👈</div><h3>3 sample CVs loaded</h3><p>Click any candidate to view their profile</p></div>`;
+}
+
+rl();
+</script>
+</body>
+</html>
